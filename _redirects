@@ -1,0 +1,3 @@
+# Old address -> new domain, permanent, keeping the path
+https://spotcheck.arcman.energy/*  https://blrspotcheck.in/:splat  301!
+http://spotcheck.arcman.energy/*   https://blrspotcheck.in/:splat  301!
