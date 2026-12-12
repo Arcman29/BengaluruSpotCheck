@@ -252,7 +252,7 @@ button.b.ghost{background:transparent;border-color:var(--ink);color:var(--ink)}
         <span><i class="dot d-clean"></i>Resident found it clean</span>
         <span><i class="dot d-dirty"></i>Resident found it dirty</span>
         <span><i class="dot d-claim"></i>Said cleaned, found dirty</span>
-        <label class="toggle"><input type="checkbox" id="areaToggle"> Show posts that only name an area</label>
+        <label class="toggle"><input type="checkbox" id="areaToggle"> <span id="areaToggleL">Show posts that only name an area</span></label>
       </div>
       <div class="attr" id="mapAttr"><span id="mapState">Street map loading… · </span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, extract of 28 Oct 2026</div>
     </section>
@@ -414,6 +414,7 @@ function render(){
   $("fCheckedL").textContent=nChecked?"checked by residents so far":"checked by residents so far. Be the first.";
   $("stats").hidden=!all.length;$("trendPanel").hidden=all.length<5;
   const shown=all.filter(s=>filter==="all"||(filter==="disputed"?s.disputed:s.status===filter));
+  const nArea=areaGroups().reduce((n,g)=>n+g.posts.length,0);$("areaToggleL").textContent=nArea?"Show "+nArea+" more claims that only name an area":"Show posts that only name an area";
   drawMap(shown);drawList(shown,all.length);drawDetail(all.find(s=>s.key===selected));drawTrend(all);drawFeed();
 }
 function normPost(d){const v=d.data()||{};const lat=+v.lat,lng=+v.lng;
@@ -608,7 +609,8 @@ $("map").addEventListener("click",e=>{
 });
 function drawAgencyDetail(){
   const d=$("detail");let title,sub,posts;
-  if(selArea){const g=areaGroups().find(g=>g.key===selArea);if(!g){selArea=null;return false;}
+  let areaG=null;
+  if(selArea){const g=areaGroups().find(g=>g.key===selArea);if(!g){selArea=null;return false;}areaG=g;
     title=g.key;sub=g.posts.length+" agency cleaning post"+(g.posts.length>1?"s":"")+" naming this area, no exact spot given";posts=g.posts;}
   else if(selPost){const p=agency.find(p=>p.id===selPost);if(!p){selPost=null;return false;}
     title=p.place||p.area||"Agency post";sub=p.fromPhoto?"Location read from the GPS stamp on the post's photos":"Location from the place named in the post";posts=[p];}
@@ -625,6 +627,9 @@ function drawAgencyDetail(){
         p.pinned?" · ":null,p.pinned?el("a",{href:gmaps(p.lat,p.lng),target:"_blank",rel:"noopener",text:"Open in Google Maps"}):null)));
   }
   d.append(ul);
+  if(areaG){const rb=el("button",{cls:"b primary",type:"button",text:"Report a dirty spot here"});
+    rb.addEventListener("click",()=>{const a=nearestArea(areaG.lat,areaG.lng);openReport();$("fArea").value=a;$("pinMsg").textContent="Area set to "+a+". Tap the map where the spot is, or paste a Google Maps link below.";});
+    d.append(el("div",{cls:"ask"},el("b",{text:"The city didn't say exactly where, so this can't be checked."}),el("span",{text:"Seen a dirty spot around here? Report it and others can check it."}),el("div",{cls:"btns"},rb)));}
   if(selPost&&posts[0]&&posts[0].pinned&&canWrite){const p=posts[0];
     const msg=el("div",{cls:"msg"});
     const bc=el("button",{cls:"b clean",type:"button",text:"Clean, all good"}),bd=el("button",{cls:"b dirty",type:"button",text:"Still dirty"});
