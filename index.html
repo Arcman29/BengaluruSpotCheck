@@ -344,7 +344,7 @@ let agency=[];          // classified agency posts from the daily run
 let engine=null;        // engine/config doc
 let showAgency=true,showAreas=false,canEdit=false,linkedPosts=new Set(),youAre=null;
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y);};
-const safeUrl=u=>/^https:\/\/(x|twitter)\.com\//i.test(String(u||""))?String(u):"";
+const safeUrl=u=>{u=String(u||"").trim();return /^https:\/\/((www|mobile)\.)?(x|twitter)\.com\/[^\s"<>]+$/i.test(u)?u:"";};
 let filter="all",selected=null,pickPin=null;
 let writing=Promise.resolve();
 
@@ -365,7 +365,7 @@ function derive(){
     const c=data.checks||{};
     for(const cid in c){const v=c[cid];if(!v)continue;const sp=spots.get(String(v.spot));
       if(!sp||!["dirty","clean","claim"].includes(v.state)||!v.at)continue;
-      let link=String(v.link||"");if(!/^https:\/\//i.test(link))link="";
+      const link=safeUrl(v.link);
       sp.checks.push({state:v.state,at:String(v.at),link,note:String(v.note||""),mine:uid===me});}
   }
   const now=new Date().toISOString();linkedPosts=new Set();
@@ -665,7 +665,7 @@ function drawDetail(s){
       if(a==="claim"){claimRow.hidden=!claimRow.hidden;if(!claimRow.hidden)$("claimLink").focus();return;}
       addCheck(s.key,a,"",msg);});
     $("claimSave").addEventListener("click",()=>{const v=$("claimLink").value.trim();
-      if(!/^https:\/\/\S+$/i.test(v)){msg.className="msg err";msg.textContent="Paste the full link to the post, starting with https://";return;}
+      if(!safeUrl(v)){msg.className="msg err";msg.textContent="Paste the full link to the agency's post on X, starting with https://x.com/";return;}
       addCheck(s.key,"claim",v,msg);});
   }
   $("closeDetail").addEventListener("click",()=>{selected=null;render();});
