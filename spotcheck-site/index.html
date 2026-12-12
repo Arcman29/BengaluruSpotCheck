@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bengaluru Spot Check</title>
+<meta name="description" content="Report garbage black spots in Bengaluru, check whether they were cleaned, and compare with what the city announced.">
+<meta property="og:title" content="Bengaluru Spot Check">
+<meta property="og:description" content="Report garbage black spots, check if they were cleaned, and see what agencies announced.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0F6B66">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F6B66'/%3E%3Ccircle cx='16' cy='14' r='6' fill='none' stroke='white' stroke-width='3'/%3E%3Cpath d='M16 20v6' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>html,body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..800&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: civic ledger. Stat strip, then a schematic city map beside the spot register, trend below, add-a-spot sheet. Status colours carry meaning; the accent is signage teal. */
+:root{
+  --bg:#EEF1EE; --surface:#FBFCFA; --ink:#17231F; --muted:#5B6A64; --line:#CBD4CF;
+  --accent:#0F6B66; --accent-ink:#FFFFFF;
+  --dirty:#B4442A; --clean:#2E7A55; --claim:#B07F0E; --mapbg:#E3E9E5; --road:#9AA8A1;
+  --rd-major:#E9C46F; --rd-primary:#F4DCA0; --rd-main:#FFFFFF; --rd-minor:#FFFFFF; --rd-case:#C3CCC7; --rd-label:#4A5852;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111816; --surface:#18211E; --ink:#E4ECE8; --muted:#93A39C; --line:#2C3934;
+  --accent:#4FB8AF; --accent-ink:#0B1513;
+  --dirty:#E0775C; --clean:#5FBF8C; --claim:#E0B44A; --mapbg:#1C2724; --road:#4D5D57;
+  --rd-major:#7A6634; --rd-primary:#5C5236; --rd-main:#3B4A45; --rd-minor:#2F3D38; --rd-case:#141C19; --rd-label:#A9B8B1; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111816; --surface:#18211E; --ink:#E4ECE8; --muted:#93A39C; --line:#2C3934;
+  --accent:#4FB8AF; --accent-ink:#0B1513;
+  --dirty:#E0775C; --clean:#5FBF8C; --claim:#E0B44A; --mapbg:#1C2724; --road:#4D5D57;
+  --rd-major:#7A6634; --rd-primary:#5C5236; --rd-main:#3B4A45; --rd-minor:#2F3D38; --rd-case:#141C19; --rd-label:#A9B8B1; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+.wrap{max-width:1120px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+header{display:grid;gap:6px}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font:800 clamp(30px,6vw,46px)/1 var(--display);font-stretch:72%;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:62ch}
+h2{font:700 20px/1.2 var(--display);font-stretch:80%;margin:0;text-wrap:balance}
+.notice{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:12px 14px;color:var(--muted)}
+.notice b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stat{background:var(--surface);padding:14px;display:grid;gap:4px;align-content:start}
+.stat .n{font:700 34px/1 var(--display);font-stretch:75%;font-variant-numeric:tabular-nums}
+.stat .l{font-size:13px;color:var(--muted);line-height:1.35}
+.stat.dirty .n{color:var(--dirty)} .stat.clean .n{color:var(--clean)} .stat.claim .n{color:var(--claim)}
+@media (max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px/1 var(--body);border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+svg.map{width:100%;height:auto;display:block;border-radius:6px;background:transparent;touch-action:manipulation;position:relative}
+#roads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.attr{font-size:11.5px;color:var(--muted)}
+.attr a{color:inherit}
+.map.picking{outline:2px dashed var(--accent);outline-offset:2px;cursor:crosshair}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.d-dirty{background:var(--dirty)} .d-clean{background:var(--clean)} .d-claim{background:var(--claim)}
+.list{display:grid;gap:0;max-height:520px;overflow:auto;margin:0 -14px;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px 14px;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;text-align:left;color:inherit;font:inherit;cursor:pointer;width:100%}
+.item:hover,.item[aria-current="true"]{background:var(--mapbg)}
+.item .dot{margin-top:6px}
+.item .t{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.item .s{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.item .age{font:400 12px/1.6 var(--mono);color:var(--muted);white-space:nowrap}
+.pill{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:4px;border:1px solid currentColor}
+.p-dirty{color:var(--dirty)} .p-clean{color:var(--clean)} .p-claim{color:var(--claim)}
+.empty{color:var(--muted);padding:18px 14px;font-size:14px}
+.detail{border-top:2px solid var(--ink);padding-top:12px;display:grid;gap:10px}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13.5px}
+.hist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline}
+.hist time{font:12px var(--mono);color:var(--muted);white-space:nowrap}
+.hist a{color:var(--accent);overflow-wrap:anywhere}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button.b{font:600 14px/1 var(--body);border-radius:6px;padding:10px 13px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.b.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.b.dirty{border-color:var(--dirty);color:var(--dirty)}
+button.b.clean{border-color:var(--clean);color:var(--clean)}
+button.b.claim{border-color:var(--claim);color:var(--claim)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+form{display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:13px;font-weight:600}
+label small{font-weight:400;color:var(--muted)}
+input,select,textarea{font:15px var(--body);padding:10px 11px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:64px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+.msg{font-size:13px;color:var(--muted);min-height:1.2em}
+.msg.err{color:var(--dirty)}
+.trend svg{width:100%;height:auto;display:block}
+.about{display:grid;gap:8px;color:var(--muted);font-size:14px;max-width:70ch}
+.about p{margin:0}
+.about b{color:var(--ink)}
+.map text{font-family:var(--mono)}
+.d-agency{background:var(--accent);border-radius:2px}
+.feed{display:grid;gap:0;max-height:420px;overflow:auto;margin:0 -14px;border-top:1px solid var(--line)}
+.post{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.post .h{font:500 12px/1.4 var(--mono);color:var(--accent);overflow-wrap:anywhere}
+.post .x{grid-column:1/-1;font-size:14px;overflow-wrap:anywhere}
+.post .w{grid-column:1/-1;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.post a{color:var(--accent)}
+.src{display:grid;gap:6px}
+.acct{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.acct .st{font:12px var(--mono);color:var(--muted)}
+.inline{display:flex;gap:8px;flex-wrap:wrap}
+.inline input{flex:1 1 180px;width:auto;min-width:0}
+.run{font:12.5px/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.run.bad{color:var(--dirty)}
+@media (prefers-reduced-motion:no-preference){.spot{transition:r .15s}}
+.mapbox{position:relative;background:var(--mapbg);border-radius:6px;overflow:hidden}
+.zoom{position:absolute;right:8px;top:8px;display:grid;gap:4px}
+.zoom button{width:36px;height:36px;font:600 18px/1 var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:6px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+svg.map{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+svg.map.dragging{cursor:grabbing}
+.maphint{font-size:12.5px;color:var(--muted);margin-top:-4px}
+.d-area{background:color-mix(in srgb,var(--accent) 22%,transparent);border:1.5px dashed var(--accent)}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:13.5px}
+.plist li{display:grid;gap:2px}
+.plist .m{font:12px/1.4 var(--mono);color:var(--muted)}
+.plist a,.post a,.detail a{color:var(--accent)}
+.topbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.byline{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:var(--surface)}
+.byline b{color:var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--claim);border-radius:8px;padding:16px 18px}
+.cta>div{flex:1 1 380px;min-width:0;display:grid;gap:4px}
+.cta-k{font:500 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--claim)}
+.cta-h{margin:0;font:700 20px/1.2 var(--display);font-stretch:82%}
+.cta-p{margin:0;color:var(--muted);font-size:14px;max-width:70ch}
+.lead-intro{margin:0;color:var(--muted);font-size:14px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13.5px;color:var(--ink)}
+.consent input{width:18px;height:18px;flex:none;margin-top:2px}
+.fine{margin:0;font-size:12.5px;color:var(--muted)}
+.fine a,.foot a{color:var(--accent)}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.after{border:1px dashed var(--line);border-radius:6px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;font-size:13.5px}
+.foot{display:grid;gap:6px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="topbar"><div class="eyebrow">Resident-verified · Greater Bengaluru</div></div>
+    <h1>Bengaluru Spot Check</h1>
+    <p class="lede">Pin a garbage black spot, debris heap or blocked drain. When someone passes it later, they mark it clean or still dirty. Official posts about cleaning are pulled in every day, so you can compare what was announced with what residents actually find.</p>
+  </header>
+
+  <div id="gate" class="notice" hidden></div>
+
+
+  <section class="stats" aria-label="Summary">
+    <div class="stat dirty"><span class="n" id="sOpen">–</span><span class="l">Spots dirty now</span></div>
+    <div class="stat clean"><span class="n" id="sClean">–</span><span class="l">Confirmed clean by a resident</span></div>
+    <div class="stat"><span class="n" id="sBack">–</span><span class="l">Cleaned, then dirty again</span></div>
+    <div class="stat claim"><span class="n" id="sClaim">–</span><span class="l">Agency said cleared, residents disagree</span></div>
+  </section>
+
+  <div class="main">
+    <section class="panel" aria-label="Map">
+      <div class="row">
+        <h2>Map</h2>
+        <div class="chips" role="group" aria-label="Filter spots">
+          <button class="chip" data-f="all" aria-pressed="true">All</button>
+          <button class="chip" data-f="dirty" aria-pressed="false">Dirty</button>
+          <button class="chip" data-f="clean" aria-pressed="false">Clean</button>
+          <button class="chip" data-f="disputed" aria-pressed="false">Disputed</button>
+          <button class="chip" id="layerBtn" aria-pressed="true">Agency posts</button>
+        </div>
+      </div>
+      <div class="mapbox">
+        <canvas id="roads" aria-hidden="true"></canvas>
+        <svg class="map" id="map" viewBox="0 0 400 352" role="img" aria-label="Street map of Bengaluru with reported spots"></svg>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button type="button" id="zIn" aria-label="Zoom in">+</button>
+          <button type="button" id="zOut" aria-label="Zoom out">−</button>
+          <button type="button" id="zReset" aria-label="Show whole city" title="Show whole city">⤢</button>
+        </div>
+      </div>
+      <div class="maphint">Scroll or pinch to zoom, drag to move. Zoom in to see every street. Tap a marker or a shaded area for details.</div>
+      <div class="legend">
+        <span><i class="dot d-dirty"></i>Dirty</span>
+        <span><i class="dot d-clean"></i>Clean</span>
+        <span><i class="dot d-claim"></i>Agency claim disputed</span>
+        <span><i class="dot d-agency"></i>Agency post, exact place</span>
+        <span><i class="dot d-area"></i>Agency posts naming only an area</span>
+        <span class="attr" id="mapAttr"><span id="mapState">Street map loading… · </span>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, extract of 28 Oct 2026</span>
+      </div>
+      <div id="detail" class="detail" hidden></div>
+    </section>
+
+    <section class="panel" aria-label="Spot register">
+      <div class="row"><h2>Register</h2><button class="b primary" id="addBtn" hidden>Report a spot</button></div>
+      <div class="list" id="list"><div class="empty" id="emptyMsg">Loading reports…</div></div>
+    </section>
+  </div>
+
+  <section class="panel" id="addPanel" hidden aria-label="Report a spot">
+    <h2>Report a spot</h2>
+    <form id="addForm">
+      <div class="two">
+        <label for="fArea">Area
+          <select id="fArea" required></select>
+        </label>
+        <label for="fKind">What is it?
+          <select id="fKind">
+            <option>Garbage dump</option>
+            <option>Construction debris</option>
+            <option>Blocked or dirty drain</option>
+            <option>Overflowing sewage or manhole</option>
+            <option>Overgrown vacant site</option>
+          </select>
+        </label>
+      </div>
+      <label for="fLandmark">Landmark <small>Street, shop or junction someone else can find</small>
+        <input id="fLandmark" required maxlength="120" placeholder="Corner of 5th Cross, opposite the bakery">
+      </label>
+      <label for="fLink">Exact location <small>Optional. Paste a Google Maps link, or tap the map above to drop the pin.</small>
+        <input id="fLink" inputmode="url" placeholder="https://maps.google.com/…">
+      </label>
+      <label for="fNote">Note <small>Optional</small>
+        <textarea id="fNote" maxlength="280" placeholder="Burnt waste, about 2 truckloads"></textarea>
+      </label>
+      <div class="msg" id="pinMsg">Pin: placed near the centre of the area you choose.</div>
+      <div class="btns">
+        <button class="b primary" type="submit" id="fSubmit">Add spot</button>
+        <button class="b" type="button" id="fCancel">Cancel</button>
+      </div>
+      <div class="msg" id="formMsg"></div>
+    </form>
+  </section>
+
+  <section class="panel trend" aria-label="Trend">
+    <div class="row"><h2>Is it getting cleaner?</h2><span class="legend"><span><i class="dot d-dirty"></i>Spots dirty at week end</span><span><i class="dot d-clean"></i>Resident clean checks</span><span><i class="dot d-agency"></i>Agency cleaning posts</span></span></div>
+    <div id="trend"></div>
+  </section>
+
+  <section class="panel" aria-label="Agency feed">
+    <div class="row"><h2>What agencies posted</h2><span class="run" id="feedCount"></span></div>
+    <p style="margin:0;color:var(--muted);font-size:13.5px">Pulled from public X posts once a day. Only posts about cleaning work are kept: black spots, garbage, debris, drains, desilting, sewage. A post gets a square pin when its photos carry a GPS stamp or it names a precise place. Posts that only name a locality are shown as a shaded circle over that area.</p>
+    <div class="feed" id="feed"><div class="empty">No agency posts yet. They appear after the first daily run.</div></div>
+  </section>
+
+  <section class="about">
+    <h2>How this works</h2>
+    <p><b>A spot stays dirty until a resident says otherwise.</b> An agency post saying a spot was cleared is recorded, but it does not change the status. Only a resident's check does. That is the point: compare what was announced with what people find.</p>
+    <p><b>Agency posts are matched automatically.</b> When a daily post about cleaning names a place within about 400 m of a reported spot, it is logged on that spot as an agency claim. If a resident later finds the spot dirty, the claim shows as disputed.</p>
+    <p><b>Came back dirty</b> counts spots a resident marked clean and someone later found dirty again. If cleaning works, this number stays low.</p>
+    <p><b>Who can add.</b> Anyone can report and check spots, without an account. Reports are anonymous and show no names. Spam is removed.</p>
+    <p><b>Where agency posts come from.</b> Public posts on X from the Greater Bengaluru Authority, the five city corporations and BWSSB, summarised in plain English. Each links to the original post.</p>
+    <p><b>Pins are approximate</b> unless a Maps link or a map tap was used. The street map comes from OpenStreetMap; zoom in to see every street.</p>
+  </section>
+  <footer class="foot">
+    <div><b>Bengaluru Spot Check</b> is independent and not affiliated with GBA, the city corporations or BWSSB.</div>
+    <div><a href='/privacy'>Privacy</a> · Street map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+    <div>The author of this page also runs <a href="https://arcman.energy" target="_blank" rel="noopener">Arcman</a>.</div>
+  </footer>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+"use strict";
+const AREAS=[
+["Banashankari",12.925,77.546],["Banaswadi",13.014,77.651],["Basavanagudi",12.942,77.574],["Begur",12.876,77.627],["Bellandur",12.926,77.676],["Bommanahalli",12.900,77.623],["Brookefield",12.966,77.718],["BTM Layout",12.916,77.610],["Chickpet",12.968,77.578],["Cooke Town",13.003,77.622],["Domlur",12.961,77.638],["Electronic City",12.845,77.660],["Frazer Town",12.997,77.614],["HBR Layout",13.035,77.627],["Hebbal",13.035,77.597],["Hennur",13.045,77.640],["Hoodi",12.992,77.716],["HSR Layout",12.912,77.645],["Indiranagar",12.971,77.641],["Jakkur",13.078,77.610],["Jayanagar",12.925,77.583],["JP Nagar",12.906,77.585],["Kalyan Nagar",13.024,77.642],["Kanakapura Road",12.880,77.560],["Kengeri",12.912,77.485],["Koramangala",12.935,77.624],["KR Puram",13.007,77.696],["Mahadevapura",12.990,77.690],["Majestic",12.977,77.572],["Malleshwaram",13.003,77.570],["Marathahalli",12.956,77.701],["MG Road",12.975,77.607],["Nagarbhavi",12.960,77.510],["Peenya",13.033,77.513],["Rajajinagar",12.991,77.554],["RR Nagar",12.926,77.519],["RT Nagar",13.022,77.595],["Sadashivanagar",13.007,77.580],["Sarjapur Road",12.910,77.685],["Shivajinagar",12.986,77.605],["Silk Board",12.917,77.623],["Thanisandra",13.055,77.633],["Ulsoor",12.982,77.620],["Varthur",12.940,77.746],["Vidyaranyapura",13.077,77.558],["Vijayanagar",12.971,77.537],["Whitefield",12.970,77.750],["Yelahanka",13.100,77.596],["Yeshwanthpur",13.028,77.540]
+];
+const AREA=Object.fromEntries(AREAS.map(a=>[a[0],a]));
+const LABELS=["Hebbal","Whitefield","Koramangala","Malleshwaram","Electronic City","Yelahanka","Majestic","Kengeri","KR Puram","Jayanagar"];
+const ORR=[[13.035,77.597],[13.045,77.640],[13.007,77.696],[12.956,77.701],[12.926,77.676],[12.917,77.623],[12.906,77.585],[12.925,77.546],[12.945,77.523],[12.960,77.510],[13.030,77.530],[13.035,77.597]];
+const LAT0=13.13,LAT1=12.83,LNG0=77.45,LNG1=77.80,W=400,H=352;
+const px=(lat,lng)=>[(lng-LNG0)/(LNG1-LNG0)*W,(LAT0-lat)/(LAT0-LAT1)*H];
+const unpx=(x,y)=>[LAT0-y/H*(LAT0-LAT1),LNG0+x/W*(LNG1-LNG0)];
+
+const $=id=>document.getElementById(id);
+const el=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const n in a){if(n==="text")e.textContent=a[n];else if(n==="cls")e.className=a[n];else e.setAttribute(n,a[n]);}k.forEach(c=>c!=null&&e.append(c));return e;};
+const NS="http://www.w3.org/2000/svg";
+const sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const n in a)e.setAttribute(n,a[n]);return e;};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ago=iso=>{const d=(Date.now()-Date.parse(iso))/864e5;if(d<1/24)return"just now";if(d<1)return Math.round(d*24)+"h ago";if(d<60)return Math.round(d)+"d ago";return Math.round(d/30)+"mo ago";};
+const fmt=iso=>new Date(iso).toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+
+/* state */
+let db=null,user=null,me=null,canWrite=false,col=null;
+let docs=[];            // [{uid, data}]
+let myExists=false;
+let agency=[];          // classified agency posts from the daily run
+let engine=null;        // engine/config doc
+let showAgency=true,canEdit=false;
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y);};
+const safeUrl=u=>/^https:\/\/(x|twitter)\.com\//i.test(String(u||""))?String(u):"";
+let filter="all",selected=null,pickPin=null;
+let writing=Promise.resolve();
+
+AREAS.forEach(a=>$("fArea").append(el("option",{value:a[0],text:a[0]})));
+$("fArea").value="Koramangala";
+
+/* derive */
+function derive(){
+  const spots=new Map();
+  for(const {uid,data} of docs){
+    const s=data.spots||{};
+    for(const sid in s){const v=s[sid];if(!v||typeof v!=="object")continue;
+      const lat=+v.lat,lng=+v.lng;if(!isFinite(lat)||!isFinite(lng))continue;
+      spots.set(uid+"|"+sid,{key:uid+"|"+sid,area:String(v.area||""),landmark:String(v.landmark||""),kind:String(v.kind||""),note:String(v.note||""),lat,lng,created:String(v.created||""),mine:uid===me,checks:[]});}
+  }
+  for(const {uid,data} of docs){
+    const c=data.checks||{};
+    for(const cid in c){const v=c[cid];if(!v)continue;const sp=spots.get(String(v.spot));
+      if(!sp||!["dirty","clean","claim"].includes(v.state)||!v.at)continue;
+      let link=String(v.link||"");if(!/^https:\/\//i.test(link))link="";
+      sp.checks.push({state:v.state,at:String(v.at),link,note:String(v.note||""),mine:uid===me});}
+  }
+  const now=new Date().toISOString();
+  for(const p of agency){if(!p.pinned)continue;
+    for(const sp of spots.values()){
+      if(p.posted_at>sp.created&&km(p.lat,p.lng,sp.lat,sp.lng)<=0.4)
+        sp.checks.push({state:"claim",at:p.posted_at,link:p.url,note:"@"+p.handle+": "+p.summary,auto:true});}}
+  for(const sp of spots.values()){
+    sp.checks.push({state:"dirty",at:sp.created,report:true,note:sp.note,mine:sp.mine});
+    sp.checks.sort((a,b)=>a.at<b.at?-1:1);
+    sp.status=statusAt(sp,now);
+    const res=sp.checks.filter(c=>c.state!=="claim");
+    sp.cameBack=res.some((c,i)=>c.state==="clean"&&res.slice(i+1).some(d=>d.state==="dirty"));
+    sp.disputed=sp.checks.some(c=>c.state==="claim"&&sp.checks.some(d=>d.state==="dirty"&&!d.report&&d.at>c.at));
+    sp.last=sp.checks[sp.checks.length-1].at;
+  }
+  return [...spots.values()].sort((a,b)=>a.last<b.last?1:-1);
+}
+function statusAt(sp,t){let s=null;for(const c of sp.checks){if(c.at>t)break;if(c.state!=="claim")s=c.state;}return s;}
+
+/* render */
+function render(){
+  const all=derive();
+  $("sOpen").textContent=all.filter(s=>s.status==="dirty").length;
+  $("sClean").textContent=all.filter(s=>s.status==="clean").length;
+  $("sBack").textContent=all.filter(s=>s.cameBack).length;
+  $("sClaim").textContent=all.filter(s=>s.disputed).length;
+  const shown=all.filter(s=>filter==="all"||(filter==="disputed"?s.disputed:s.status===filter));
+  drawMap(shown);drawList(shown,all.length);drawDetail(all.find(s=>s.key===selected));drawTrend(all);drawFeed();
+}
+function normPost(d){const v=d.data()||{};const lat=+v.lat,lng=+v.lng;
+  return {id:d.id,handle:String(v.handle||"").replace(/^@/,""),url:safeUrl(v.url),posted_at:String(v.posted_at||""),activity:String(v.activity||"Cleaning"),
+    place:String(v.place_text||""),area:String(v.area||""),summary:String(v.summary||""),geo:String(v.geo_quality||"none"),
+    lat,lng,pinned:(v.geo_quality==="exact"||v.geo_quality==="landmark")&&isFinite(lat)&&isFinite(lng),
+    fromPhoto:v.geo_source==="photo GPS stamp",photoAt:String(v.photo_taken_at||""),
+    areaKey:String(v.area_key||""),areaLat:+v.area_lat,areaLng:+v.area_lng};}
+const gmaps=(lat,lng)=>"https://www.google.com/maps/search/?api=1&query="+(+lat).toFixed(5)+","+(+lng).toFixed(5);
+function areaGroups(){
+  const g=new Map();
+  for(const p of agency){if(p.pinned||!p.areaKey||!isFinite(p.areaLat)||!isFinite(p.areaLng))continue;
+    if(!g.has(p.areaKey))g.set(p.areaKey,{key:p.areaKey,lat:p.areaLat,lng:p.areaLng,posts:[]});
+    g.get(p.areaKey).posts.push(p);}
+  return [...g.values()];
+}
+
+function drawFeed(){
+  const f=$("feed");if(!agency.length){$("feedCount").textContent="";return;}
+  const since=new Date(Date.now()-30*864e5).toISOString();
+  $("feedCount").textContent=agency.filter(p=>p.posted_at>=since).length+" in the last 30 days";
+  f.replaceChildren();
+  for(const p of agency.slice(0,150)){
+    const where=[p.place,p.area].filter(Boolean).join(", ")||"Place not named";
+    f.append(el("div",{cls:"post"},
+      el("span",{cls:"h",text:"@"+p.handle+" · "+p.activity}),
+      el("span",{cls:"age",text:p.posted_at?fmt(p.posted_at):""}),
+      el("span",{cls:"x",text:p.summary}),
+      el("span",{cls:"w"},(p.pinned?(p.fromPhoto?"Pinned from photo GPS: ":"On map: "):p.areaKey?"On map as an area: ":"Not on map: ")+where+" ",
+        p.url?el("a",{href:p.url,target:"_blank",rel:"noopener",text:"View post"}):null,
+        p.pinned?" · ":null,p.pinned?el("a",{href:gmaps(p.lat,p.lng),target:"_blank",rel:"noopener",text:"Open in Google Maps"}):null)));
+  }
+}
+
+const colorOf=s=>s.disputed?"var(--claim)":s.status==="clean"?"var(--clean)":"var(--dirty)";
+
+/* street layer: OpenStreetMap roads drawn on a canvas under the SVG, in the same map units as px() */
+const ROADS={main:null,minor:null,minorLoading:false,failed:false};
+function decodeRoads(j){
+  const o=j.o,s=j.s,ws=j.w;let total=0;for(const w of ws)total+=(w.length-2)/2;
+  const P=new Float32Array(total*2),start=new Int32Array(ws.length),len=new Int32Array(ws.length),cls=new Uint8Array(ws.length),name=new Int32Array(ws.length),bb=new Float32Array(ws.length*4);
+  let p=0;
+  ws.forEach((w,i)=>{cls[i]=w[0];name[i]=w[1];start[i]=p;let x=w[2],y=w[3],mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
+    for(let k=2;k<w.length;k+=2){if(k>2){x+=w[k];y+=w[k+1];}
+      const lng=o[0]+x/s,lat=o[1]+y/s,X=(lng-LNG0)/(LNG1-LNG0)*W,Y=(LAT0-lat)/(LAT0-LAT1)*H;
+      P[p++]=X;P[p++]=Y;if(X<mnx)mnx=X;if(X>mxx)mxx=X;if(Y<mny)mny=Y;if(Y>mxy)mxy=Y;}
+    len[i]=(p-start[i])/2;bb[i*4]=mnx;bb[i*4+1]=mny;bb[i*4+2]=mxx;bb[i*4+3]=mxy;});
+  const byCls=[];for(let c=0;c<7;c++)byCls.push([]);cls.forEach((c,i)=>byCls[c].push(i));
+  return {P,start,len,cls,name,bb,names:j.n,byCls:byCls.map(a=>Int32Array.from(a))};
+}
+async function loadRoads(which){
+  const r=await fetch("data/roads-"+which+".json");if(!r.ok)throw new Error(r.status);
+  return decodeRoads(await r.json());
+}
+loadRoads("main").then(d=>{ROADS.main=d;$("mapState").textContent="";render();})
+  .catch(()=>{ROADS.failed=true;$("mapState").textContent="Street map couldn't load; showing the outline map. · ";});
+let roadsQueued=false;
+function scheduleRoads(){if(roadsQueued)return;roadsQueued=true;requestAnimationFrame(()=>{roadsQueued=false;drawRoads();});}
+window.addEventListener("resize",scheduleRoads);
+matchMedia("(prefers-color-scheme:dark)").addEventListener?.("change",scheduleRoads);
+function drawRoads(){
+  const cv=$("roads"),svg=$("map");const r=svg.getBoundingClientRect();if(!r.width)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2),cw=Math.round(r.width*dpr),ch=Math.round(r.height*dpr);
+  if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;}
+  const ctx=cv.getContext("2d");ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cw,ch);
+  if(!ROADS.main)return;
+  const cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim();
+  const z=W/view.w,sx=cw/view.w,sy=ch/view.h,vx0=view.x,vy0=view.y,vx1=view.x+view.w,vy1=view.y+view.h;
+  if(z>=2.4&&!ROADS.minor&&!ROADS.minorLoading){ROADS.minorLoading=true;
+    loadRoads("minor").then(d=>{ROADS.minor=d;scheduleRoads();}).catch(()=>{ROADS.minorLoading=false;});}
+  const f=Math.min(Math.pow(z,.62),5.5)*dpr;
+  ctx.lineCap="round";ctx.lineJoin="round";
+  const path=(D,list)=>{ctx.beginPath();const {P,start,len,bb}=D;
+    for(let q=0;q<list.length;q++){const i=list[q],b=i*4;
+      if(bb[b+2]<vx0||bb[b]>vx1||bb[b+3]<vy0||bb[b+1]>vy1)continue;
+      let s=start[i];ctx.moveTo((P[s]-vx0)*sx,(P[s+1]-vy0)*sy);
+      for(let k=1;k<len[i];k++){s+=2;ctx.lineTo((P[s]-vx0)*sx,(P[s+1]-vy0)*sy);}}};
+  const stroke=(w,c)=>{ctx.lineWidth=w;ctx.strokeStyle=c;ctx.stroke();};
+  if(z>=2.8&&ROADS.minor){path(ROADS.minor,ROADS.minor.byCls[6]);
+    if(z>=5)stroke(.9*f+1.2*dpr,col("--rd-case"));stroke(.9*f,col("--rd-minor"));}
+  const M=ROADS.main;
+  const layers=[[5,.8,"--rd-main"],[4,1.0,"--rd-main"],[3,1.25,"--rd-main"],[2,1.6,"--rd-primary"],[1,2.0,"--rd-major"],[0,2.2,"--rd-major"]];
+  for(const [c,w,cc] of layers){if(c>=4&&z<1.4&&c===5)continue;path(M,M.byCls[c]);
+    stroke(w*f+(z>=1.8?1.2*dpr:.6*dpr),col("--rd-case"));stroke(w*f,col(cc));}
+  if(z>=5)drawRoadLabels(ctx,z,sx,sy,dpr,col);
+}
+function drawRoadLabels(ctx,z,sx,sy,dpr,col){
+  const vx0=view.x,vy0=view.y,vx1=view.x+view.w,vy1=view.y+view.h;
+  const best=new Map();
+  const consider=(D,list,minPx)=>{const {P,start,len,bb,name}=D;
+    for(let q=0;q<list.length;q++){const i=list[q];if(name[i]<0)continue;const b=i*4;
+      if(bb[b+2]<vx0||bb[b]>vx1||bb[b+3]<vy0||bb[b+1]>vy1)continue;
+      const sz=Math.hypot((bb[b+2]-bb[b])*sx,(bb[b+3]-bb[b+1])*sy);if(sz<minPx)continue;
+      const nm=D.names[name[i]];const cur=best.get(nm);if(!cur||cur.sz<sz)best.set(nm,{D,i,sz});}};
+  const M=ROADS.main;for(let c=0;c<5;c++)consider(M,M.byCls[c],70*dpr);
+  if(z>=8&&ROADS.minor)consider(ROADS.minor,ROADS.minor.byCls[6],60*dpr);
+  const placed=[];ctx.font=`${600} ${11*dpr}px ${getComputedStyle(document.body).fontFamily}`;ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.lineWidth=3*dpr;ctx.strokeStyle=col("--mapbg");ctx.fillStyle=col("--rd-label");
+  const cw=ctx.canvas.width,ch=ctx.canvas.height;
+  for(const [nm,{D,i}] of [...best.entries()].sort((a,b)=>b[1].sz-a[1].sz).slice(0,90)){
+    const {P,start,len}=D;const n=len[i];let s=start[i];
+    let segBest=-1,segLen=0;for(let k=0;k<n-1;k++){const a=s+k*2;const L=Math.hypot((P[a+2]-P[a])*sx,(P[a+3]-P[a+1])*sy);if(L>segLen){segLen=L;segBest=a;}}
+    const tw=ctx.measureText(nm).width;if(segBest<0)continue;
+    const x=((P[segBest]+P[segBest+2])/2-vx0)*sx,y=((P[segBest+1]+P[segBest+3])/2-vy0)*sy;
+    if(x<20||y<12||x>cw-20||y>ch-12)continue;
+    let ang=Math.atan2((P[segBest+3]-P[segBest+1])*sy,(P[segBest+2]-P[segBest])*sx);if(ang>Math.PI/2)ang-=Math.PI;if(ang<-Math.PI/2)ang+=Math.PI;
+    if(segLen<tw*.6&&Math.abs(ang)>.25)ang=0;
+    const R=tw/2+6*dpr;if(placed.some(p=>Math.hypot(p[0]-x,p[1]-y)<R+p[2]))continue;placed.push([x,y,R]);
+    ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.strokeText(nm,0,0);ctx.fillText(nm,0,0);ctx.restore();
+  }
+}
+
+/* view: zoom and pan act on the SVG viewBox; marker sizes are divided by the zoom so they stay the same size on screen */
+let view={x:0,y:0,w:W,h:H};
+const MINW=W/40;
+function setView(v){
+  const w=Math.max(MINW,Math.min(W,v.w)),h=w*H/W;
+  const x=Math.max(-w*.25,Math.min(W-w*.75,v.x)),y=Math.max(-h*.25,Math.min(H-h*.75,v.y));
+  view={x,y,w,h};render();
+}
+function zoomAt(f,cx,cy){const w=view.w/f,h=w*H/W;setView({x:cx-(cx-view.x)*w/view.w,y:cy-(cy-view.y)*h/view.h,w,h});}
+function toMap(e){const m=$("map"),r=m.getBoundingClientRect();return [view.x+(e.clientX-r.left)/r.width*view.w,view.y+(e.clientY-r.top)/r.height*view.h];}
+$("zIn").addEventListener("click",()=>zoomAt(1.6,view.x+view.w/2,view.y+view.h/2));
+$("zOut").addEventListener("click",()=>zoomAt(1/1.6,view.x+view.w/2,view.y+view.h/2));
+$("zReset").addEventListener("click",()=>setView({x:0,y:0,w:W,h:H}));
+(function(){
+  const m=$("map");const pts=new Map();let start=null,moved=false,pinch=null;
+  m.addEventListener("wheel",e=>{e.preventDefault();const [cx,cy]=toMap(e);zoomAt(Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.0018)),cx,cy);},{passive:false});
+  m.addEventListener("pointerdown",e=>{if(e.button!==undefined&&e.button!==0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1){start={x:e.clientX,y:e.clientY,view:{...view}};moved=false;}
+    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),view:{...view},mid:toMap({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2})};}});
+  window.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const r=m.getBoundingClientRect();
+    if(pts.size>=2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(!d)return;moved=true;
+      const w=pinch.view.w*pinch.d/d,h=w*H/W,[cx,cy]=pinch.mid;
+      setView({x:cx-(cx-pinch.view.x)*w/pinch.view.w,y:cy-(cy-pinch.view.y)*h/pinch.view.h,w,h});return;}
+    if(start){const dx=e.clientX-start.x,dy=e.clientY-start.y;
+      if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;m.classList.add("dragging");
+      setView({x:start.view.x-dx/r.width*start.view.w,y:start.view.y-dy/r.height*start.view.h,w:start.view.w,h:start.view.h});}});
+  const end=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;
+    if(pts.size===0){m.classList.remove("dragging");start=null;if(moved){suppressClick=true;setTimeout(()=>suppressClick=false,0);}}
+    else if(pts.size===1){const [p]=[...pts.values()];start={x:p.x,y:p.y,view:{...view}};}};
+  window.addEventListener("pointerup",end);window.addEventListener("pointercancel",end);
+  m.addEventListener("click",e=>{if(suppressClick){e.stopPropagation();e.preventDefault();}},true);
+})();
+let suppressClick=false,selArea=null,selPost=null;
+
+function drawMap(shown){
+  const m=$("map");m.replaceChildren();
+  m.setAttribute("viewBox",`${view.x} ${view.y} ${view.w} ${view.h}`);
+  const k=view.w/W;
+  m.append(sv("rect",{x:-W,y:-H,width:3*W,height:3*H,fill:"transparent"}));
+  if(!ROADS.main){
+    for(let i=1;i<8;i++){m.append(sv("line",{x1:i*50,y1:0,x2:i*50,y2:H,stroke:"var(--line)","stroke-width":.6*k}));}
+    for(let i=1;i<7;i++){m.append(sv("line",{x1:0,y1:i*50,x2:W,y2:i*50,stroke:"var(--line)","stroke-width":.6*k}));}
+    m.append(sv("polyline",{points:ORR.map(p=>px(p[0],p[1]).join(",")).join(" "),fill:"none",stroke:"var(--road)","stroke-width":2*k,"stroke-dasharray":`${5*k} ${4*k}`}));
+  }
+  scheduleRoads();
+  if(showAgency)for(const g of areaGroups()){const [x,y]=px(g.lat,g.lng);const n=g.posts.length,sel=selArea===g.key;
+    const c=sv("circle",{cx:x,cy:y,r:9+2.2*Math.sqrt(n),fill:"var(--accent)","fill-opacity":Math.min(.08+.045*n,.34)*(k<.34?.45:1),stroke:"var(--accent)","stroke-width":(sel?2:1.1)*k,"stroke-dasharray":sel?"":`${3*k} ${2*k}`,tabindex:0,role:"button","aria-label":g.key+": "+n+" agency cleaning post"+(n>1?"s":"")});
+    c.style.cursor="pointer";const t=sv("title",{});t.textContent=g.key+" · "+n+" cleaning post"+(n>1?"s":"")+" (area only)";c.append(t);
+    const pick=e=>{e.stopPropagation();selArea=sel?null:g.key;selPost=null;selected=null;render();};
+    c.addEventListener("click",pick);c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e);}});
+    m.append(c);}
+  const names=k<.55?AREAS.map(a=>a[0]):LABELS;
+  for(const n of names){const a=AREA[n];const [x,y]=px(a[1],a[2]);
+    m.append(sv("circle",{cx:x,cy:y,r:1.8*k,fill:"var(--muted)"}));
+    const t=sv("text",{x:x+4*k,y:y-4*k,"font-size":(ROADS.main?10:9)*k,fill:ROADS.main?"var(--ink)":"var(--muted)","font-weight":ROADS.main?600:400,stroke:"var(--mapbg)","stroke-width":2.6*k,"paint-order":"stroke","stroke-linejoin":"round","pointer-events":"none",opacity:ROADS.main?.8:1});t.textContent=n;m.append(t);}
+  if(showAgency)for(const p of agency){if(!p.pinned)continue;const [x,y]=px(p.lat,p.lng);const s=(selPost===p.id?10:7)*k;
+    const r=sv("rect",{x:x-s/2,y:y-s/2,width:s,height:s,fill:"var(--accent)",opacity:.85,stroke:selPost===p.id?"var(--ink)":"var(--surface)","stroke-width":k,tabindex:0,role:"button","aria-label":"Agency post: "+p.summary});
+    r.style.cursor="pointer";
+    const t=sv("title",{});t.textContent="@"+p.handle+": "+p.summary;r.append(t);
+    const pick=e=>{e.stopPropagation();selPost=selPost===p.id?null:p.id;selArea=null;selected=null;render();};
+    r.addEventListener("click",pick);r.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e);}});
+    m.append(r);}
+  for(const s of shown){const [x,y]=px(s.lat,s.lng);const sel=s.key===selected;
+    const c=sv("circle",{cx:x,cy:y,r:(sel?8:5.5)*k,fill:colorOf(s),stroke:sel?"var(--ink)":"var(--surface)","stroke-width":(sel?2:1.2)*k,class:"spot",tabindex:0,role:"button","aria-label":s.landmark+", "+s.area});
+    c.style.cursor="pointer";
+    c.addEventListener("click",e=>{e.stopPropagation();select(s.key);});
+    c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(s.key);}});
+    m.append(c);}
+  if(pickPin){const [x,y]=px(pickPin[0],pickPin[1]);
+    m.append(sv("path",{d:`M${x} ${y} l${-6*k} ${-14*k} a${6.5*k} ${6.5*k} 0 1 1 ${12*k} 0 z`,fill:"var(--accent)",stroke:"var(--surface)","stroke-width":1.2*k}));}
+}
+$("map").addEventListener("click",e=>{
+  if($("addPanel").hidden){if(selArea||selPost){selArea=null;selPost=null;render();}return;}
+  const [x,y]=toMap(e);
+  pickPin=unpx(x,y);$("pinMsg").textContent="Pin: dropped on the map. Tap again to move it.";render();
+});
+function drawAgencyDetail(){
+  const d=$("detail");let title,sub,posts;
+  if(selArea){const g=areaGroups().find(g=>g.key===selArea);if(!g){selArea=null;return false;}
+    title=g.key;sub=g.posts.length+" agency cleaning post"+(g.posts.length>1?"s":"")+" naming this area, no exact spot given";posts=g.posts;}
+  else if(selPost){const p=agency.find(p=>p.id===selPost);if(!p){selPost=null;return false;}
+    title=p.place||p.area||"Agency post";sub=p.fromPhoto?"Location read from the GPS stamp on the post's photos":"Location from the place named in the post";posts=[p];}
+  else return false;
+  d.hidden=false;d.replaceChildren();
+  const close=el("button",{cls:"b",type:"button",text:"Close"});close.addEventListener("click",()=>{selArea=null;selPost=null;render();});
+  d.append(el("div",{cls:"row"},el("h2",{text:title}),close));
+  d.append(el("div",{cls:"s",style:"color:var(--muted);font-size:13.5px",text:sub}));
+  const ul=el("ul",{cls:"plist"});
+  for(const p of posts){
+    const meta="@"+p.handle+" · "+p.activity+" · posted "+(p.posted_at?fmt(p.posted_at):"")+(p.photoAt?" · photo taken "+fmt(p.photoAt)+" "+new Date(p.photoAt).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"");
+    ul.append(el("li",null,el("span",{cls:"m",text:meta}),el("span",{text:p.summary}),
+      el("span",null,p.url?el("a",{href:p.url,target:"_blank",rel:"noopener",text:"View post"}):null,
+        p.pinned?" · ":null,p.pinned?el("a",{href:gmaps(p.lat,p.lng),target:"_blank",rel:"noopener",text:"Open in Google Maps"}):null)));
+  }
+  d.append(ul);return true;
+}
+
+function drawList(shown,total){
+  const L=$("list");L.replaceChildren();
+  if(!shown.length){L.append(el("div",{cls:"empty",text:db===null?"Reports appear here once the page connects.":total?"No spots match this filter.":"No spots yet. Report the first one you pass today, with a landmark someone else can find."}));return;}
+  for(const s of shown){
+    const pillCls=s.disputed?"p-claim":s.status==="clean"?"p-clean":"p-dirty";
+    const pillTxt=s.disputed?"Disputed":s.status==="clean"?"Clean":"Dirty";
+    const b=el("button",{cls:"item",type:"button","aria-current":String(s.key===selected)},
+      el("i",{cls:"dot",style:"background:"+colorOf(s)}),
+      el("div",null,el("div",{cls:"t",text:s.landmark}),el("div",{cls:"s",text:s.area+" · "+s.kind+(s.cameBack?" · came back":"")})),
+      el("div",{style:"display:grid;gap:4px;justify-items:end"},el("span",{cls:"pill "+pillCls,text:pillTxt}),el("span",{cls:"age",text:ago(s.last)})));
+    b.addEventListener("click",()=>select(s.key));L.append(b);
+  }
+}
+function select(k){selected=selected===k?null:k;selArea=null;selPost=null;render();if(selected&&window.innerWidth<820)$("detail").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});}
+
+function drawDetail(s){
+  const d=$("detail");if(!s){if(drawAgencyDetail())return;d.hidden=true;d.replaceChildren();return;}
+  d.hidden=false;d.replaceChildren();
+  d.append(el("div",{cls:"row"},el("h2",{text:s.landmark}),el("button",{cls:"b",type:"button",id:"closeDetail",text:"Close"})));
+  d.append(el("div",{cls:"s",style:"color:var(--muted);font-size:13.5px"},s.area+" · "+s.kind+" · reported "+fmt(s.created)+" · ",el("a",{href:gmaps(s.lat,s.lng),target:"_blank",rel:"noopener",text:"Open in Google Maps"})));
+  const ul=el("ul",{cls:"hist"});
+  for(const c of [...s.checks].reverse()){
+    const lab=c.report?"Reported dirty":c.state==="claim"?"Agency said cleared":c.state==="clean"?"Resident: clean":"Resident: still dirty";
+    const li=el("li",null,el("time",{datetime:c.at,text:fmt(c.at)}),el("span",null,el("span",{cls:"pill "+(c.state==="claim"?"p-claim":c.state==="clean"?"p-clean":"p-dirty"),text:lab}),c.note?" "+c.note:"",c.link?" ":"",c.link?el("a",{href:c.link,target:"_blank",rel:"noopener",text:"Source"}):null));
+    ul.append(li);
+  }
+  d.append(ul);
+  if(canWrite){
+    const btns=el("div",{cls:"btns"},
+      el("button",{cls:"b clean",type:"button","data-a":"clean",text:"I saw it clean"}),
+      el("button",{cls:"b dirty",type:"button","data-a":"dirty",text:"Still dirty"}),
+      el("button",{cls:"b claim",type:"button","data-a":"claim",text:"Log agency claim"}));
+    const claimRow=el("div",{hidden:"",style:"display:grid;gap:8px"},
+      el("label",{for:"claimLink"},"Link to the agency post",el("input",{id:"claimLink",inputmode:"url",placeholder:"https://x.com/…"})),
+      el("div",{cls:"btns"},el("button",{cls:"b primary",type:"button",id:"claimSave",text:"Save claim"})));
+    const msg=el("div",{cls:"msg",id:"dMsg"});
+    d.append(btns,claimRow,msg);
+    btns.addEventListener("click",e=>{const a=e.target.closest("button")?.dataset.a;if(!a)return;
+      if(a==="claim"){claimRow.hidden=!claimRow.hidden;if(!claimRow.hidden)$("claimLink").focus();return;}
+      addCheck(s.key,a,"",msg);});
+    $("claimSave").addEventListener("click",()=>{const v=$("claimLink").value.trim();
+      if(!/^https:\/\/\S+$/i.test(v)){msg.className="msg err";msg.textContent="Paste the full link to the post, starting with https://";return;}
+      addCheck(s.key,"claim",v,msg);});
+  }
+  $("closeDetail").addEventListener("click",()=>{selected=null;render();});
+}
+
+function drawTrend(all){
+  const box=$("trend");box.replaceChildren();
+  const WEEKS=12,now=new Date();const ends=[];
+  for(let i=WEEKS-1;i>=0;i--){ends.push(new Date(now.getTime()-i*7*864e5));}
+  const dirty=ends.map(e=>{const t=e.toISOString();return all.filter(s=>s.created<=t&&statusAt(s,t)==="dirty").length;});
+  const cleans=ends.map(e=>{const hi=e.toISOString(),lo=new Date(e.getTime()-7*864e5).toISOString();let n=0;all.forEach(s=>s.checks.forEach(c=>{if(c.state==="clean"&&c.at>lo&&c.at<=hi)n++;}));return n;});
+  const posts=ends.map(e=>{const hi=e.toISOString(),lo=new Date(e.getTime()-7*864e5).toISOString();return agency.filter(p=>p.posted_at>lo&&p.posted_at<=hi).length;});
+  if(!all.length&&!agency.length){box.append(el("div",{cls:"empty",style:"padding:6px 0",text:"The weekly trend starts with the first reports. After a few weeks it shows whether dirty spots are going down."}));return;}
+  const TW=640,TH=200,L=34,R=10,T=12,B=26,max=Math.max(4,...dirty,...cleans,...posts);
+  const step=Math.ceil(max/4),top=step*4;
+  const x=i=>L+i*(TW-L-R)/(WEEKS-1),y=v=>T+(TH-T-B)*(1-v/top);
+  const s=sv("svg",{viewBox:`0 0 ${TW} ${TH}`,role:"img","aria-label":"Weekly trend of dirty spots and clean checks"});
+  for(let v=0;v<=top;v+=step){s.append(sv("line",{x1:L,x2:TW-R,y1:y(v),y2:y(v),stroke:"var(--line)","stroke-width":1}));
+    const t=sv("text",{x:L-6,y:y(v)+3.5,"text-anchor":"end","font-size":11,fill:"var(--muted)","font-family":"IBM Plex Mono, monospace"});t.textContent=v;s.append(t);}
+  const bw=(TW-L-R)/WEEKS*.45;
+  cleans.forEach((v,i)=>{if(v)s.append(sv("rect",{x:x(i)-bw/2,y:y(v),width:bw,height:y(0)-y(v),fill:"var(--clean)",opacity:.55,rx:2}));});
+  const pts=dirty.map((v,i)=>x(i)+","+y(v)).join(" ");
+  s.append(sv("polygon",{points:`${x(0)},${y(0)} ${pts} ${x(WEEKS-1)},${y(0)}`,fill:"var(--dirty)",opacity:.1}));
+  s.append(sv("polyline",{points:pts,fill:"none",stroke:"var(--dirty)","stroke-width":2.2,"stroke-linejoin":"round"}));
+  s.append(sv("circle",{cx:x(WEEKS-1),cy:y(dirty[WEEKS-1]),r:4,fill:"var(--dirty)"}));
+  if(agency.length){s.append(sv("polyline",{points:posts.map((v,i)=>x(i)+","+y(v)).join(" "),fill:"none",stroke:"var(--accent)","stroke-width":2,"stroke-dasharray":"6 4","stroke-linejoin":"round"}));
+    s.append(sv("circle",{cx:x(WEEKS-1),cy:y(posts[WEEKS-1]),r:3.5,fill:"var(--accent)"}));}
+  [0,4,8,11].forEach(i=>{const t=sv("text",{x:x(i),y:TH-8,"text-anchor":i===11?"end":i===0?"start":"middle","font-size":11,fill:"var(--muted)","font-family":"IBM Plex Mono, monospace"});t.textContent=i===11?"This week":fmt(ends[i].toISOString());s.append(t);});
+  box.append(el("div",{style:"overflow-x:auto"},s));
+}
+
+/* data: Supabase REST (anon key; row level security decides what is allowed) */
+const CFG=window.SPOTCHECK_CONFIG||{};
+const API=(CFG.supabaseUrl||"").replace(/\/$/,"")+"/rest/v1/";
+const HDR={apikey:CFG.supabaseAnonKey||"",Authorization:"Bearer "+(CFG.supabaseAnonKey||""),"Content-Type":"application/json"};
+const configured=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+let device="";try{device=localStorage.getItem("sc_device")||"";if(!device){device=(crypto.randomUUID?crypto.randomUUID():rid()+rid()).slice(0,36);localStorage.setItem("sc_device",device);}}catch(e){device=rid();}
+async function api(path,opts={}){
+  let r;try{r=await fetch(API+path,{...opts,headers:{...HDR,...(opts.headers||{})}});}catch(e){const er=new Error("network");er.code="unavailable";throw er;}
+  if(!r.ok){let m="";try{m=(await r.json()).message||"";}catch(e){}const er=new Error(m||String(r.status));er.code=r.status;er.msg=m;throw er;}
+  return r.status===204||r.status===201?null:r.json();
+}
+const insert=(table,row)=>api(table,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)});
+async function refresh(){
+  if(!configured)return;
+  try{
+    const [sp,ch,ag]=await Promise.all([
+      api("spots?select=id,created_at,area,landmark,kind,note,lat,lng&order=created_at.desc&limit=5000"),
+      api("checks?select=id,created_at,spot_id,state,link&order=created_at.asc&limit=20000"),
+      api("agency_posts?select=*&order=posted_at.desc&limit=1000")]);
+    const spots={},checks={};
+    for(const r of sp)spots[r.id]={area:r.area,landmark:r.landmark,kind:r.kind,note:r.note,lat:r.lat,lng:r.lng,created:r.created_at};
+    for(const r of ch)checks[r.id]={spot:"public|"+r.spot_id,state:r.state,at:r.created_at,link:r.link||""};
+    docs=[{uid:"public",data:{spots,checks}}];
+    agency=ag.map(r=>normPost({id:r.id,data:()=>r}));
+    $("gate").hidden=true;render();
+  }catch(e){const g=$("gate");g.hidden=false;g.textContent="Couldn't load reports right now. Check your connection; the map will retry in a minute.";}
+}
+async function addCheck(key,state,link,msg){
+  msg.className="msg";msg.textContent="Saving…";
+  try{await insert("checks",{spot_id:key.split("|")[1],state,link:link||"",device});
+    msg.replaceChildren(state==="claim"?"Claim logged. It stays disputed only if someone later finds the spot dirty.":"Thanks, recorded.");
+    refresh();}
+  catch(e){msg.className="msg err";msg.textContent=errText(e);}
+}
+const errText=e=>e&&e.code==="unavailable"?"Couldn't reach the server. Check your connection and try again.":e&&e.msg&&/try again/i.test(e.msg)?e.msg:"Couldn't save that. Try again in a moment.";
+
+function parseMaps(u){const m=u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||u.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||u.match(/(-?\d{1,2}\.\d{3,}),\s*(-?\d{2,3}\.\d{3,})/);
+  if(!m)return null;const lat=+m[1],lng=+m[2];if(lat<12.6||lat>13.4||lng<77.2||lng>78)return null;return [lat,lng];}
+$("fLink").addEventListener("input",()=>{const p=parseMaps($("fLink").value);
+  if(p){pickPin=p;$("pinMsg").textContent="Pin: taken from the Maps link.";render();}
+  else if($("fLink").value.trim()){$("pinMsg").textContent="Couldn't read coordinates from that link. Long links that contain @12.9…,77.6… work; short share links don't. The area centre will be used.";}});
+$("addBtn").addEventListener("click",()=>{$("addPanel").hidden=false;$("map").classList.add("picking");$("fLandmark").focus();});
+$("fCancel").addEventListener("click",closeForm);
+function closeForm(){$("addPanel").hidden=true;$("map").classList.remove("picking");pickPin=null;$("addForm").reset();$("fArea").value="Koramangala";$("pinMsg").textContent="Pin: placed near the centre of the area you choose.";$("formMsg").textContent="";render();}
+$("addForm").addEventListener("submit",async e=>{
+  e.preventDefault();const fm=$("formMsg");
+  const landmark=$("fLandmark").value.trim();if(!landmark){fm.className="msg err";fm.textContent="Add a landmark so others can find the spot.";return;}
+  const a=AREA[$("fArea").value];let lat,lng;
+  if(pickPin){[lat,lng]=pickPin;}else{lat=a[1]+(Math.random()-.5)*.008;lng=a[2]+(Math.random()-.5)*.008;}
+  const sid=crypto.randomUUID?crypto.randomUUID():null;$("fSubmit").disabled=true;fm.className="msg";fm.textContent="Saving…";
+  try{const row={area:a[0],landmark,kind:$("fKind").value,note:$("fNote").value.trim(),lat:+lat.toFixed(5),lng:+lng.toFixed(5),device};if(sid)row.id=sid;
+    await insert("spots",row);lastArea=a[0];
+    if(sid)selected="public|"+sid;closeForm();await refresh();
+    const d=$("detail");if(!d.hidden){const m=el("div",{cls:"msg"},"Spot added. Thanks for reporting.");d.append(m);}}
+  catch(err){fm.className="msg err";fm.textContent=errText(err);}
+  finally{$("fSubmit").disabled=false;}
+});
+document.querySelectorAll(".chip[data-f]").forEach(c=>c.addEventListener("click",()=>{filter=c.dataset.f;document.querySelectorAll(".chip[data-f]").forEach(x=>x.setAttribute("aria-pressed",String(x===c)));render();}));
+$("layerBtn").addEventListener("click",()=>{showAgency=!showAgency;$("layerBtn").setAttribute("aria-pressed",String(showAgency));render();});
+
+let lastArea="";
+
+/* boot */
+render();
+if(!configured){const g=$("gate");g.hidden=false;g.innerHTML="<b>Setup pending.</b> Add the Supabase URL and anon key to config.js to load reports.";}
+else{canWrite=true;$("addBtn").hidden=false;refresh();setInterval(()=>{if(!document.hidden)refresh();},60000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});}
+})();
+</script>
+
+
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="b5389a31-cf4f-4e69-bcfb-a6cab668cdee" data-app-host="app.netlify.com" data-account-tier="free"></script>
