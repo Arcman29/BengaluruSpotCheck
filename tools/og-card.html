@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Archivo;src:url(node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:"Public Sans";src:url(node_modules/@fontsource/public-sans/files/public-sans-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:"Plex Mono";src:url(node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2);font-weight:500}
+html,body{margin:0}
+body{width:1200px;height:630px;background:#EEF1EE;color:#17231F;display:grid;grid-template-columns:540px 660px;overflow:hidden;font-family:"Public Sans"}
+.l{padding:58px 34px 48px 60px;display:flex;flex-direction:column;gap:22px}
+.eb{font:500 17px/1 "Plex Mono";letter-spacing:.14em;text-transform:uppercase;color:#0F6B66}
+h1{margin:0;font-family:Archivo;font-weight:800;font-stretch:70%;font-size:82px;line-height:.95;letter-spacing:-.01em}
+p{margin:0;font-size:24px;line-height:1.4;color:#33433D}
+.f{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+.url{font:700 30px/1 Archivo;font-stretch:80%;color:#0F6B66}
+.lg{display:flex;gap:16px;font-size:16px;color:#5B6A64}.lg span{display:flex;align-items:center;gap:7px}
+.sq{width:13px;height:13px;border-radius:3px;background:#0F6B66;display:inline-block}
+.dot{width:13px;height:13px;border-radius:50%;display:inline-block}
+.r{position:relative;background:#E3E9E5;border-left:1px solid #CBD4CF}
+canvas{display:block}
+</style></head><body>
+<div class="l">
+  <div class="eb">Bengaluru Spot Check</div>
+  <h1>Swalpa cleanliness check maadi, macha</h1>
+  <p>The city posts the spots it says it cleaned. We put them on a map. Passing one? Tell everyone how it looks today.</p>
+  <div class="f"><span class="url">blrspotcheck.in</span>
+   <div class="lg"><span><i class="sq"></i>City says it cleaned this</span></div></div>
+</div>
+<div class="r"><canvas id="c" width="1320" height="1260" style="width:660px;height:630px"></canvas></div>
+<script>
+const LAT0=13.13,LAT1=12.83,LNG0=77.45,LNG1=77.80,W=400,H=352;
+const px=(lat,lng)=>[(lng-LNG0)/(LNG1-LNG0)*W,(LAT0-lat)/(LAT0-LAT1)*H];
+(async()=>{
+ const j=await (await fetch('roads-main.json')).json(), posts=await (await fetch('posts.json')).json();
+ const pins=posts.filter(p=>(p.geo_quality==='exact'||p.geo_quality==='landmark')&&p.lat!=null).map(p=>px(p.lat,p.lng));
+ // view: city core, aspect 660:630
+ const vw=270, vh=vw*630/660, cx=205, cy=170, vx=cx-vw/2, vy=cy-vh/2;
+ const c=document.getElementById('c'),x=c.getContext('2d'),s=c.width/vw;
+ const T=(X,Y)=>[(X-vx)*s,(Y-vy)*s];
+ x.lineCap=x.lineJoin='round';
+ const o=j.o,sc=j.s,byCls=[[],[],[],[],[],[],[]];
+ for(const w of j.w){const pts=[];let X=w[2],Y=w[3];for(let k=2;k<w.length;k+=2){if(k>2){X+=w[k];Y+=w[k+1];}pts.push(px(o[1]+Y/sc,o[0]+X/sc));}byCls[w[0]].push(pts);}
+ const layers=[[5,1.6,'#FFFFFF'],[4,2.2,'#FFFFFF'],[3,2.8,'#FFFFFF'],[2,3.6,'#F4DCA0'],[1,4.6,'#E9C46F'],[0,5.2,'#E9C46F']];
+ for(const [cl,w,col] of layers){x.beginPath();for(const p of byCls[cl]){p.forEach((q,i)=>{const [a,b]=T(...q);i?x.lineTo(a,b):x.moveTo(a,b);});}
+   x.lineWidth=w+2;x.strokeStyle='#C3CCC7';x.stroke();x.lineWidth=w;x.strokeStyle=col;x.stroke();}
+ for(const p of pins){const [a,b]=T(...p),z=17;x.globalAlpha=.88;x.fillStyle='#0F6B66';x.fillRect(a-z/2,b-z/2,z,z);x.globalAlpha=1;x.lineWidth=2.5;x.strokeStyle='#FBFCFA';x.strokeRect(a-z/2,b-z/2,z,z);}
+ x.font='600 22px "Plex Mono"';x.textBaseline='middle';
+ for(const [n,lat,lng] of [["Hebbal",13.035,77.597],["Koramangala",12.935,77.624],["Malleshwaram",13.003,77.570],["Indiranagar",12.971,77.641],["Jayanagar",12.925,77.583],["KR Puram",13.007,77.696]]){
+   const [a,b]=T(...px(lat,lng));x.lineWidth=6;x.strokeStyle='#E3E9E5';x.strokeText(n,a+10,b-12);x.fillStyle='#17231F';x.fillText(n,a+10,b-12);}
+ document.body.dataset.done=pins.length;
+})();
+</script></body></html>
