@@ -1,1 +1,1 @@
-# BengaluruSportCheck
+# BengaluruSpotCheck
